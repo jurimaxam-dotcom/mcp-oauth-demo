@@ -18,6 +18,8 @@ export const authorizationServer = new OAuthAuthorizationServer<Env>({
   scopesSupported: SCOPES,
   accessTokenTTL: ACCESS_TOKEN_SECONDS,
   refreshTokenTTL: 7 * 24 * 60 * 60,
+  // The library always adds a refresh token. Issue one only if the page said "stay signed in".
+  tokenExchangeCallback: ({ scope }) => (scope.includes('offline_access') ? undefined : { refreshTokenTTL: 0 }),
   clientIdMetadataDocumentEnabled: true,
   // Local clients have no public https URL for a metadata document, so they register themselves.
   clientRegistrationEndpoint: `${ISSUER}/oauth/register`,
@@ -62,8 +64,11 @@ export async function authorize(request: Request, env: Env): Promise<Response> {
     approved.headers.set('Location', redirectTo);
     return new Response(null, { status: 302, headers: approved.headers });
   } catch (error) {
-    // redirectTo is only set once the client and its redirect address are verified.
-    if (error instanceof AuthorizationError && error.redirectTo) return Response.redirect(error.redirectTo, 302);
+    // Anyone can register a client, so an error sends nobody to a website on its own (RFC 9700, 4.11.2).
+    // Apps on this computer still get the error; redirectTo is only set for a registered address.
+    if (error instanceof AuthorizationError && error.redirectTo && isLoopback(error.redirectTo)) {
+      return Response.redirect(error.redirectTo, 302);
+    }
     if (error instanceof AuthorizationError) return messagePage(400, error.description);
     if (error instanceof CimdFetchError) return messagePage(400, 'This app could not be verified.');
     throw error;

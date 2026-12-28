@@ -10,7 +10,7 @@ A remote [MCP](https://modelcontextprotocol.io) server in TypeScript. Users sign
 
 ## Try it
 
-You need Node.js 22.19 or newer. No account, no API key, nothing leaves your computer after the install.
+You need Node.js 22.19 or newer. No account and no API key. After the install, the demo runs entirely on your computer.
 
 ```bash
 git clone https://github.com/jurimaxam-dotcom/mcp-oauth-demo.git && cd mcp-oauth-demo
@@ -83,8 +83,10 @@ Built with the official [MCP TypeScript SDK](https://github.com/modelcontextprot
 - **The user comes from the token only.** No tool has an input for a user or account. The database class receives the user once, when it is created, and every query starts from that user's invoices.
 - **Someone else's invoice looks like one that does not exist.** Both get the same answer, so nobody can find out which numbers are in use.
 - **Tokens are valid for this server only.** A token that the same sign-in service issued for a different server is refused.
-- **PKCE is mandatory for apps without a client secret**, and only with S256. Access tokens last 15 minutes, a sign-in 7 days. The library stores tokens only as hashes.
+- **PKCE is mandatory for apps without a client secret**, and only with S256. Access tokens last 15 minutes. An app stays signed in, for up to 7 days, only if it asked for that and the sign-in page said so. The library stores tokens only as hashes.
 - **The sign-in page names the app, where access goes and what it may do.** App names are shown as plain text because anyone can choose them.
+- **Errors do not forward anyone to a website.** Any app can register itself, so a faulty sign-in request ends on an error page. Only apps on the same computer get the error sent back.
+- **Client metadata documents are supported.** If an app identifies itself with an https address, the server fetches that address; private network addresses are blocked. The demo does not use this.
 - **The demo sign-in has no passwords, so it cannot go online by accident.** It is off unless `npm start` turns it on, and it refuses to work on any address other than localhost.
 - **The panel needs no network access.** It is a single HTML file, runs in the client's sandbox and loads data only through the MCP connection.
 
@@ -105,7 +107,7 @@ The tests run the real server with a real database and check, among other things
 - tokens: expired, from another sign-in service, for another server, tampered with, without the permission
 - two users: neither sees anything of the other in lists, details, searches, totals, errors or overlapping requests
 
-The checks for the missing sign-in, PKCE, tokens and user separation were also seen failing, each with the matching protection switched off in a copy.
+The checks for the missing sign-in, PKCE, tokens and user separation were also seen failing during development, each with the matching protection switched off in a copy.
 
 ## What it does not do
 
@@ -115,7 +117,12 @@ The checks for the missing sign-in, PKCE, tokens and user separation were also s
 - **No write access**, no teams or roles, one currency, no paging beyond 50 invoices.
 - **Not tested in a chat client.** It was tested with the official SDK client, and the panel in the test host from this repository.
 
-To deploy it, connect an identity provider, set `PUBLIC_URL` in `wrangler.jsonc` to your https address, apply the schema with `npx wrangler d1 migrations apply DB --remote` (the second migration is the demo data) and run `npx wrangler deploy`.
+To deploy it (not tried yet):
+
+1. Connect an identity provider and set `PUBLIC_URL` in `wrangler.jsonc` to your https address.
+2. Delete `migrations/0002_demo_data.sql`, or the invented invoices end up in your database.
+3. Create the database with `npx wrangler d1 create mcp-oauth-demo` and add its `database_id` to `wrangler.jsonc`.
+4. Apply the schema with `npx wrangler d1 migrations apply DB --remote`, then run `npm run build` and `npx wrangler deploy`.
 
 ## License
 

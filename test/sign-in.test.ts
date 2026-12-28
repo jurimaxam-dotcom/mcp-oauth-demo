@@ -90,6 +90,19 @@ describe('sign-in page', () => {
     expect(response.headers.get('location')).toBeNull();
   });
 
+  it('does not forward a faulty request to a foreign website on its own', async () => {
+    const redirect_uri = 'https://app.example/callback';
+    const registration = await server.fetch(`${ORIGIN}/oauth/register`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ client_name: 'Website', redirect_uris: [redirect_uri], token_endpoint_auth_method: 'none' }),
+    });
+    const { client_id } = (await registration.json()) as { client_id: string };
+    const response = await server.fetch(authorizationUrl({ client_id, redirect_uri }), { redirect: 'manual' }); // no PKCE
+    expect(response.status).toBe(400);
+    expect(response.headers.get('location')).toBeNull();
+  });
+
   it('returns access_denied when the user presses Deny', async () => {
     const url = authorizationUrl({ client_id: await registerClient(server.fetch), ...challenge });
     const page = await server.fetch(url);
@@ -123,6 +136,11 @@ describe('access to /mcp', () => {
   it('never grants a permission this server does not offer', async () => {
     const { scope } = await getToken(server.fetch, { scope: 'invoices:read invoices:write' });
     expect(scope).toBe('invoices:read');
+  });
+
+  it('lets a client stay signed in only when the page said so', async () => {
+    expect(await getToken(server.fetch)).not.toHaveProperty('refresh_token');
+    expect(await getToken(server.fetch, { scope: 'invoices:read offline_access' })).toHaveProperty('refresh_token');
   });
 
   it('refuses requests from pages on other sites', async () => {
