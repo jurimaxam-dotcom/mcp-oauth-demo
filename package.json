@@ -1,0 +1,41 @@
+{
+  "name": "mcp-oauth-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Demo: a remote MCP server in TypeScript with OAuth sign-in, per-user data and an interactive panel",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "1.5.0",
+    "@modelcontextprotocol/ext-apps": "2.2.0",
+    "@modelcontextprotocol/server": "2.6.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.6.0",
+    "@modelcontextprotocol/core": "2.6.0",
+    "@types/node": "26.6.12",
+    "playwright-core": "1.66.1",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vite-plugin-singlefile": "2.3.4",
+    "vitest": "5.1.2",
+    "wrangler": "4.177.0"
+  },
+  "scripts": {
+    "build": "vite build",
+    "start": "npm run build && npm run migrate && wrangler dev --var DEMO_LOGIN:enabled",
+    "migrate": "wrangler d1 migrations apply DB --local",
+    "demo": "tsx scripts/demo.ts",
+    "test": "npm run build && vitest run",
+    "typecheck": "wrangler types src/worker-configuration.d.ts --strict-vars=false && tsc -p src && tsc -p panel && tsc -p .",
+    "check:panel": "npm run build && tsx scripts/check-panel.ts",
+    "check": "npm run typecheck && npm test",
+    "build:worker": "npm run build && wrangler deploy --dry-run --outdir dist/worker"
+  },
+  "author": "jurimaxam-dotcom"
+}

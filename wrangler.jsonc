@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mcp-oauth-demo",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Client ID Metadata Documents make the server fetch client-supplied URLs; this blocks private addresses.
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "send_metrics": false,
+  "dev": { "port": 8787 },
+  "vars": {
+    // Origin of this deployment. It becomes the OAuth issuer and, with /mcp, the audience of every token.
+    "PUBLIC_URL": "http://localhost:8787",
+    // Comma-separated: further MCP servers this sign-in service may issue tokens for. Those tokens are refused here.
+    "OTHER_RESOURCES": "",
+    // Lifetime of an access token. Clients renew it with their refresh token.
+    "ACCESS_TOKEN_SECONDS": "900",
+    // The demo account picker has no passwords. `npm start` passes "enabled"; a deployment stays closed.
+    "DEMO_LOGIN": "disabled"
+  },
+  // IDs are left out on purpose: local development needs none, and `wrangler deploy` creates the resources.
+  "kv_namespaces": [{ "binding": "OAUTH_KV" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "mcp-oauth-demo", "migrations_dir": "migrations" }],
+  // The panel is built into one HTML file and shipped inside the Worker.
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }]
+}

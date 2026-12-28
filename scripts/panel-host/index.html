@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="data:," />
+    <title>Test host for the invoice panel</title>
+    <style>
+      body { margin: 0; padding: 20px; background: light-dark(#f5f6f6, #121413); color-scheme: light dark; }
+      iframe { display: block; width: 100%; height: 480px; border: 1px solid #8884; border-radius: 12px; }
+    </style>
+  </head>
+  <body>
+    <iframe id="panel" title="Invoice panel" sandbox="allow-scripts"></iframe>
+    <script type="module" src="./host.ts"></script>
+  </body>
+</html>
