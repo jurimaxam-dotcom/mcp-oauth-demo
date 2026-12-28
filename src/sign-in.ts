@@ -8,12 +8,14 @@ export const DEMO_USERS = [
   { id: 'sam', name: 'Sam', company: 'Harbor Street Coffee' },
 ];
 
+const SCOPES = [READ_SCOPE, 'offline_access'];
+
 /** Issues the tokens. PKCE (S256), code and token storage, rotation and revocation are the library's job. */
 export const authorizationServer = new OAuthAuthorizationServer<Env>({
   issuer: ISSUER,
   resources: [MCP_RESOURCE, ...OTHER_RESOURCES],
   defaultResource: MCP_RESOURCE,
-  scopesSupported: [READ_SCOPE, 'offline_access'],
+  scopesSupported: SCOPES,
   accessTokenTTL: ACCESS_TOKEN_SECONDS,
   refreshTokenTTL: 7 * 24 * 60 * 60,
   clientIdMetadataDocumentEnabled: true,
@@ -31,6 +33,8 @@ export async function authorize(request: Request, env: Env): Promise<Response> {
   try {
     if (request.method === 'GET') {
       const authRequest = await oauth.parseAuthRequest(request);
+      // Clients may ask for anything; the page shows and the token gets only what this server offers.
+      authRequest.scope = authRequest.scope.filter((scope) => SCOPES.includes(scope));
       const details = await oauth.describeConsent(authRequest);
       const consent = await oauth.beginConsent(authRequest);
       return signInPage(details, DEMO_USERS, consent);

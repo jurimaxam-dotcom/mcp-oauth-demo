@@ -120,6 +120,11 @@ describe('access to /mcp', () => {
     expect(response.headers.get('www-authenticate')).toMatch(/error="insufficient_scope".*scope="invoices:read"/);
   });
 
+  it('never grants a permission this server does not offer', async () => {
+    const { scope } = await getToken(server.fetch, { scope: 'invoices:read invoices:write' });
+    expect(scope).toBe('invoices:read');
+  });
+
   it('refuses requests from pages on other sites', async () => {
     const { access_token } = await getToken(server.fetch);
     expect((await callMcp(server.fetch, access_token, { origin: 'https://evil.example' })).status).toBe(403);

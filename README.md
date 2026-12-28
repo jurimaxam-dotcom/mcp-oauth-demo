@@ -1,6 +1,6 @@
 # MCP server with OAuth sign-in and an interactive panel
 
-A remote [MCP](https://modelcontextprotocol.io) server in TypeScript. Users sign in with OAuth, and each one can ask about **their own** invoices only. In chat clients that support MCP Apps, the answer opens as a panel you can filter and click through.
+A remote [MCP](https://modelcontextprotocol.io) server in TypeScript. Users sign in with OAuth, and each one can ask about **their own** invoices only. For chat clients that support MCP Apps, it includes a panel to filter and click through.
 
 **This is a demo, not client work.** The companies, people and amounts are invented.
 
@@ -10,7 +10,7 @@ A remote [MCP](https://modelcontextprotocol.io) server in TypeScript. Users sign
 
 ## Try it
 
-You need Node.js 22.12 or newer. No account, no API key, nothing leaves your computer after the install.
+You need Node.js 22.19 or newer. No account, no API key, nothing leaves your computer after the install.
 
 ```bash
 git clone https://github.com/jurimaxam-dotcom/mcp-oauth-demo.git && cd mcp-oauth-demo
@@ -41,7 +41,7 @@ To use your own MCP client, point it to `http://localhost:8787/mcp`. Use exactly
 
 <img src="docs/sign-in.png" width="420" alt="Sign-in page that names the requesting app, the permission and two demo accounts">
 
-Use Chrome or Firefox for it. The sign-in relies on a `Secure` cookie, which Safari may not store on `http://localhost`.
+The page was tested in Chrome. It relies on a `Secure` cookie, which Safari may not store on `http://localhost`.
 
 ## What it shows
 
@@ -113,7 +113,7 @@ The checks for the missing sign-in, PKCE, tokens and user separation were also s
 - **Not deployed.** The configuration is prepared for Cloudflare Workers and the bundle builds (`npm run build:worker`), but it has not run there.
 - **No rate limits.** Anyone who can reach the server can register a client, which local clients need. Add limits before going online.
 - **No write access**, no teams or roles, one currency, no paging beyond 50 invoices.
-- **Tested with the official SDK client**, not with every chat client.
+- **Not tested in a chat client.** It was tested with the official SDK client, and the panel in the test host from this repository.
 
 To deploy it, connect an identity provider, set `PUBLIC_URL` in `wrangler.jsonc` to your https address, apply the schema with `npx wrangler d1 migrations apply DB --remote` (the second migration is the demo data) and run `npx wrangler deploy`.
 

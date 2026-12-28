@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.19"
   },
   "dependencies": {
     "@cloudflare/workers-oauth-provider": "1.5.0",
@@ -28,8 +28,8 @@
   },
   "scripts": {
     "build": "vite build",
-    "start": "npm run build && npm run migrate && wrangler dev --var DEMO_LOGIN:enabled",
-    "migrate": "wrangler d1 migrations apply DB --local",
+    "start": "npm run build && npm run migrate && wrangler dev --port 8787 --var DEMO_LOGIN:enabled",
+    "migrate": "wrangler d1 migrations apply DB --local --force",
     "demo": "tsx scripts/demo.ts",
     "test": "npm run build && vitest run",
     "typecheck": "wrangler types src/worker-configuration.d.ts --strict-vars=false && tsc -p src && tsc -p panel && tsc -p .",
